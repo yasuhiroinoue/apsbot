@@ -77,6 +77,13 @@ def generate_summary(system_instruction, user_message):
     return text.strip()
 
 
+def describe_llm_error(error):
+    """Short description of an LLM failure for the log, with the API key masked."""
+    status = getattr(error, "status_code", None)
+    message = " ".join(str(error).replace(LLM_API_KEY, "***").split())[:300]
+    return type(error).__name__ + (f" (HTTP {status})" if status else "") + f": {message}"
+
+
 def get_latest_entry_date(rss_data):
     # print(rss_data)
     if not rss_data['entries']:
@@ -198,7 +205,7 @@ if latest_entry_date and (not last_processed_date or latest_entry_date > last_pr
     try:
         generate_and_send_messages(extracted_info, webhook_urls)
     except (OpenAIError, GenerationError) as e:
-        print(f"Error: LLM generation failed ({type(e).__name__}: {e}). Nothing was posted and the date was not saved.")
+        print(f"Error: LLM generation failed ({describe_llm_error(e)}). Nothing was posted and the date was not saved.")
         sys.exit(1)
     save_latest_entry_date(latest_entry_date)
 else:

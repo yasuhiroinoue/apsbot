@@ -37,7 +37,7 @@ To use `apsbot.py`, you need:
     pip install feedparser requests python-dotenv python-dateutil openai
     ```
 
-    Tested with `openai` 3.59.0.
+    Tested on Python 3.12.3 with `openai` 3.59.0, `feedparser` 6.0.11, `requests` 2.32.3, `python-dotenv` 1.2.2 and `python-dateutil` 2.9.0.post0.
 
 3. **Configure Environment Variables**
 
