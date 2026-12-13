@@ -15,7 +15,7 @@
 To use `apsbot.py`, you need:
 
 - Python 3.9 or newer.
-- A Google Cloud project with Vertex AI enabled and credentials (`model`, `region`, `project_id`) to call Gemini models.
+- An OpenAI-compatible chat completions endpoint and an API key for it — for example a [LiteLLM](https://github.com/BerriAI/litellm) proxy that serves GPT, Claude or Gemini models.
 - A Discord channel and one or more webhook URLs for posting the updates.
 
 ## Setup
@@ -34,25 +34,27 @@ To use `apsbot.py`, you need:
     Install the required Python libraries:
 
     ```bash
-    pip install feedparser requests python-dotenv python-dateutil google-genai
+    pip install feedparser requests python-dotenv python-dateutil openai
     ```
+
+    Tested on Python 3.12.3 with `openai` 3.59.0, `feedparser` 6.0.11, `requests` 2.32.3, `python-dotenv` 1.2.2 and `python-dateutil` 2.9.0.post0.
 
 3. **Configure Environment Variables**
 
-    Make a copy of `.env.example` as `.env` and update it with your specific details:
+    Copy `env.example` to `.env` (`cp env.example .env`) and update it with your specific details:
 
     ```
     WEBHOOK_URLS=https://discord.com/api/webhooks/your_webhook_url1,https://discord.com/api/webhooks/your_webhook_url2
-    MODEL=gemini-flash-lite-latest
-    REGION=global
-    PROJECT_ID=your_project_id
+    LLM_BASE_URL=http://127.0.0.1:4000/v1
+    LLM_API_KEY=your_api_key
+    LLM_MODEL=gpt-6.2-sol
     DATE_FILE_PATH=path_to_store_last_processed_date.txt
     RSS_URL=http://feeds.aps.org/rss/allsuggestions.xml
     ```
 
-    These settings include your Discord webhook URLs (comma-separated), Vertex AI credentials for Gemini, and the path for a file to track the last processed date from the RSS feed.
+    These settings include your Discord webhook URLs (comma-separated), the OpenAI-compatible endpoint, API key and model used for the summaries, and the path for a file to track the last processed date from the RSS feed. `LLM_BASE_URL`, `LLM_API_KEY` and `LLM_MODEL` are required; the script stops at start-up if any of them is missing.
 
-    Authenticate to Google Cloud beforehand (e.g. `gcloud auth application-default login`) so the `google-genai` client can use Vertex AI.
+    To use another model (GPT, Claude, Gemini, ...), change only `LLM_MODEL` to a name your endpoint serves.
 
 4. **Running the Script**
 
@@ -84,7 +86,8 @@ Notes:
 
 - Use absolute paths for both the Python interpreter and the script — cron does not inherit your shell `PATH`.
 - `python-dotenv` loads `.env` from the script's working directory. If you invoke the script from elsewhere, either `cd` into the project first (`0 0 * * 0 cd /path/to/apsbot && /path/to/venv/bin/python3 apsbot.py`) or set `DATE_FILE_PATH` to an absolute path and place `.env` next to the script.
-- Google Cloud credentials (`gcloud auth application-default login`) must already be set up for the user that owns the cron job.
+- If an entry has no abstract in the feed, `要約なし` is posted without calling the LLM.
+- If the LLM call fails (endpoint down, timeout, error, or an empty reply), the script exits with status 1 **before posting anything** and does not save the date, so simply rerun it once the endpoint is back.
 
 ## Contributing
 
