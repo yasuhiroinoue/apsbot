@@ -1,1 +1,4 @@
 .env
+.env.*
+latest_entry_date.txt
+__pycache__/
