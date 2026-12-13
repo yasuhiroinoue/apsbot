@@ -88,6 +88,7 @@ Notes:
 - `python-dotenv` loads `.env` from the script's working directory. If you invoke the script from elsewhere, either `cd` into the project first (`0 0 * * 0 cd /path/to/apsbot && /path/to/venv/bin/python3 apsbot.py`) or set `DATE_FILE_PATH` to an absolute path and place `.env` next to the script.
 - If an entry has no abstract in the feed, `要約なし` is posted without calling the LLM.
 - If the LLM call fails (endpoint down, timeout, error, or an empty reply), the script exits with status 1 **before posting anything** and does not save the date, so simply rerun it once the endpoint is back.
+- Discord posting: a 429 is retried after the delay Discord asks for, and 5xx or network errors are retried up to 5 times with growing pauses. Any other error (e.g. 400, or 404 for a deleted webhook) stops at once. If a post still fails, the script stops there, exits with status 1 and does not save the date. Each successful post is recorded in `<state file>.posted.json` (webhooks are stored as a short hash, never the URL), so rerunning the script posts only what is left, without duplicates. The record is deleted once the date is saved.
 
 ## Contributing
 
